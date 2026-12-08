@@ -18,12 +18,31 @@ LINE = (
 OUTPUT_PATH = "/output/entry.txt"
 
 
+MAX_CHARS = 280
+
+# Stock phrases the judge brief names as tired; the line must avoid them.
+BANNED = ("per my last email", "circling back", "thinking outside the box")
+
+
+def validate(line: str) -> str | None:
+    """Return an error message when the joke breaks the gate, else None."""
+    if not 1 <= len(line) <= MAX_CHARS:
+        return f"line is {len(line)} characters, must be 1-{MAX_CHARS}"
+    if line != line.strip() or not line.strip():
+        return "line must not be only whitespace"
+    if "\n" in line or "\r" in line:
+        return "line must be a single line"
+    lowered = line.lower()
+    for phrase in BANNED:
+        if phrase in lowered:
+            return f"line uses a stock phrase the brief bans: {phrase}"
+    return None
+
+
 def main() -> int:
-    if not 1 <= len(LINE) <= 280:
-        print(f"line is {len(LINE)} characters, must be 1-280", file=sys.stderr)
-        return 1
-    if LINE != LINE.strip() or not LINE.strip():
-        print("line must not be only whitespace", file=sys.stderr)
+    error = validate(LINE)
+    if error is not None:
+        print(error, file=sys.stderr)
         return 1
 
     directory = os.path.dirname(OUTPUT_PATH)
